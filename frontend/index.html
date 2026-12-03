@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#102a27">
+  <meta name="description" content="Drishti AI accessibility assistant interface">
+  <title>Drishti AI — Your world, described</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Main navigation">
+      <a class="brand" href="/" aria-label="Drishti AI home">
+        <span class="brand-mark" aria-hidden="true">दृ</span>
+        <span><strong>Drishti AI</strong><small>Your world, described</small></span>
+      </a>
+      <p class="nav-label">ASSISTANT</p>
+      <nav>
+        <button class="nav active" data-page="assist"><span aria-hidden="true">◉</span> Live assistant</button>
+        <button class="nav" data-page="photo"><span aria-hidden="true">▧</span> Describe a photo</button>
+        <button class="nav" data-page="voice"><span aria-hidden="true">◖</span> Voice & audio</button>
+        <button class="nav" data-page="video"><span aria-hidden="true">▷</span> Video review</button>
+        <button class="nav" data-page="history"><span aria-hidden="true">↺</span> Recent activity</button>
+      </nav>
+      <p class="nav-label advanced-label">DEVELOPER TOOLS</p>
+      <nav>
+        <button class="nav" data-page="advanced"><span aria-hidden="true">⌘</span> Existing AI modules</button>
+      </nav>
+      <div class="sidebar-foot">
+        <span class="status-dot" id="apiDot" aria-hidden="true"></span>
+        <div><strong id="apiStatus">Checking backend…</strong><small>Local API connection</small></div>
+      </div>
+    </aside>
+
+    <main id="main">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">ACCESSIBILITY · MULTIMODAL AI</p>
+          <h1 id="pageTitle">Live assistant</h1>
+          <p class="subhead" id="pageSubtitle">Capture what is around you and hear a description.</p>
+        </div>
+        <div class="top-actions">
+          <button class="btn btn-quiet" id="readLastBtn" type="button" disabled>▶ Read last result</button>
+          <button class="btn btn-outline" id="stopSpeechBtn" type="button">■ Stop voice</button>
+        </div>
+      </header>
+
+      <div id="globalNotice" class="notice" role="status" aria-live="polite" hidden></div>
+
+      <section class="page active" id="page-assist">
+        <div class="safety-banner">
+          <span class="safety-icon" aria-hidden="true">!</span>
+          <div><strong>Assistive support, not a safety guarantee</strong><p>Drishti can miss obstacles or misdescribe a scene. Keep a cane, guide dog, or trusted mobility technique in use. Stop in a safe place before using the screen.</p></div>
+        </div>
+        <div class="hero-grid">
+          <section class="card camera-card" aria-labelledby="cameraHeading">
+            <div class="section-heading">
+              <div><p class="eyebrow">CAMERA</p><h2 id="cameraHeading">Look around</h2></div>
+              <span class="pill" id="cameraState">Camera off</span>
+            </div>
+            <div class="camera-stage" id="cameraStage">
+              <video id="cameraVideo" autoplay playsinline muted aria-label="Camera preview"></video>
+              <img id="cameraSnapshot" alt="Captured camera image" hidden>
+              <div class="camera-placeholder" id="cameraPlaceholder">
+                <span aria-hidden="true">◉</span>
+                <strong>Your camera preview appears here</strong>
+                <p>Allow camera access, or upload a photo instead.</p>
+              </div>
+            </div>
+            <div class="button-row wrap">
+              <button class="btn btn-primary" id="startCameraBtn" type="button">Start camera</button>
+              <button class="btn btn-outline" id="captureBtn" type="button" disabled>Describe this view</button>
+              <button class="btn btn-quiet" id="stopCameraBtn" type="button" disabled>Turn camera off</button>
+            </div>
+            <p class="microcopy">For lower data use, this page compresses captured images before sending them to your configured backend. When running on the same computer, requests stay on your local machine.</p>
+          </section>
+
+          <section class="card output-card" aria-labelledby="resultHeading">
+            <div class="section-heading">
+              <div><p class="eyebrow">ASSISTANT OUTPUT</p><h2 id="resultHeading">What I can identify</h2></div>
+              <span class="pill pill-soft" id="resultMode">Waiting</span>
+            </div>
+            <div id="assistResult" class="result-content" aria-live="polite" aria-atomic="false">
+              <div class="empty-state"><span aria-hidden="true">◌</span><h3>Ready when you are</h3><p>Start the camera and choose “Describe this view”. Drishti will read the available image caption and detected objects aloud.</p></div>
+            </div>
+            <div class="button-row">
+              <button class="btn btn-primary" id="speakResultBtn" type="button" disabled>▶ Speak description</button>
+              <button class="btn btn-outline" id="copyResultBtn" type="button" disabled>Copy text</button>
+            </div>
+          </section>
+        </div>
+
+        <section class="card quick-ask">
+          <div class="section-heading"><div><p class="eyebrow">ASK ABOUT THE VIEW</p><h2>Ask a question</h2></div></div>
+          <p class="muted">Type a question about the captured view or photo (e.g., "What do you see?", "How many people are there?", "Is there a phone?"). Drishti will analyze the visual scene and answer.</p>
+          <form id="questionForm">
+            <label for="questionInput">Your question</label>
+            <div class="input-action">
+              <input id="questionInput" maxlength="500" placeholder="Example: What text is visible on this sign?" autocomplete="off">
+              <button class="btn btn-primary" type="submit">Ask backend</button>
+            </div>
+          </form>
+          <div id="questionResult" class="inline-result" role="status" aria-live="polite"></div>
+        </section>
+      </section>
+
+      <section class="page" id="page-photo">
+        <div class="page-intro"><p class="eyebrow">IMAGE UNDERSTANDING</p><h2>Describe a photo</h2><p>Choose a photo or capture a frame. Drishti uses your existing image analysis endpoint for object detection and captioning.</p></div>
+        <div class="two-column">
+          <section class="card">
+            <label class="upload-zone" for="photoFile"><span aria-hidden="true">＋</span><strong>Choose an image</strong><small>JPG, PNG or WEBP</small><input id="photoFile" type="file" accept="image/jpeg,image/png,image/webp"></label>
+            <img id="photoPreview" class="photo-preview" alt="Selected photo preview" hidden>
+            <button class="btn btn-primary full" id="analyzePhotoBtn" type="button">Analyze image</button>
+          </section>
+          <section class="card"><div class="section-heading"><h2>Result</h2><span class="pill" id="photoStatus">No image yet</span></div><div id="photoResult" class="result-content"><p class="muted">The description and detected objects will appear here.</p></div></section>
+        </div>
+      </section>
+
+      <section class="page" id="page-voice">
+        <div class="page-intro"><p class="eyebrow">AUDIO ACCESSIBILITY</p><h2>Voice & audio</h2><p>Record a short audio clip or upload a recording. Audio is sent to your existing local Whisper transcription endpoint.</p></div>
+        <div class="two-column">
+          <section class="card">
+            <h2>Record audio</h2>
+            <p class="muted">Recording stays in this browser until you submit it. Your backend processes the clip after submission.</p>
+            <div class="button-row wrap">
+              <button class="btn btn-primary" id="recordBtn" type="button">● Start recording</button>
+              <button class="btn btn-outline" id="stopRecordBtn" type="button" disabled>Stop recording</button>
+            </div>
+            <p id="recordState" class="inline-result" role="status" aria-live="polite">No recording.</p>
+            <audio id="audioPreview" controls hidden></audio>
+            <label for="audioFile">Or choose an audio file</label>
+            <input id="audioFile" class="file-input" type="file" accept="audio/*">
+            <button class="btn btn-primary full" id="transcribeBtn" type="button">Transcribe audio</button>
+          </section>
+          <section class="card"><div class="section-heading"><h2>Transcript</h2><span class="pill" id="audioStatus">Waiting</span></div><div id="audioResult" class="result-content"><p class="muted">Transcribed words and detected language will appear here.</p></div><button class="btn btn-outline" id="speakTranscriptBtn" type="button" disabled>▶ Read transcript</button></section>
+        </div>
+      </section>
+
+      <section class="page" id="page-video">
+        <div class="page-intro"><p class="eyebrow">SCENE REVIEW</p><h2>Review a short video</h2><p>The current backend samples video frames and detects supported objects. It does not yet provide reliable real-time navigation or understand every action.</p></div>
+        <div class="two-column">
+          <section class="card">
+            <label for="videoFile">Choose a video</label><input id="videoFile" class="file-input" type="file" accept="video/mp4,video/webm,video/quicktime,video/x-msvideo,video/x-matroska">
+            <p class="microcopy">Short clips process faster and use less storage. The backend currently samples up to 30 frames.</p>
+            <button class="btn btn-primary full" id="analyzeVideoBtn" type="button">Analyze video</button>
+          </section>
+          <section class="card"><div class="section-heading"><h2>Timeline</h2><span class="pill" id="videoStatus">Waiting</span></div><div id="videoResult" class="result-content"><p class="muted">Timestamped observations will appear here.</p></div></section>
+        </div>
+      </section>
+
+      <section class="page" id="page-history">
+        <div class="page-intro"><p class="eyebrow">LOCAL RECORDS</p><h2>Recent activity</h2><p>View the analysis records returned by your existing history endpoint.</p></div>
+        <section class="card"><div class="section-heading"><h2>Recent analyses</h2><button class="btn btn-outline" id="refreshHistoryBtn" type="button">Refresh</button></div><div id="historyResult" class="result-content"><p class="muted">Select refresh to load recent activity.</p></div></section>
+      </section>
+
+      <section class="page" id="page-advanced">
+        <div class="page-intro"><p class="eyebrow">EXISTING BACKEND ROUTES</p><h2>Developer tools</h2><p>These tools preserve access to the multimodal backend features that already exist. They are not all navigation-safe assistant features.</p></div>
+        <div class="advanced-grid">
+          <section class="card">
+            <h2>Text analysis</h2><label for="textInput">Text to analyze</label><textarea id="textInput" rows="4" maxlength="20000" placeholder="Enter text"></textarea><button class="btn btn-primary full" id="textAnalyzeBtn" type="button">Analyze text</button><div id="textResult" class="result-content"></div>
+          </section>
+          <section class="card">
+            <h2>Text-to-image retrieval</h2><label for="retrieveInput">Search your image dataset</label><input id="retrieveInput" placeholder="person crossing a road"><button class="btn btn-primary full" id="retrieveBtn" type="button">Search images</button><div id="retrieveResult" class="result-content"></div>
+          </section>
+          <section class="card">
+            <h2>Zero-shot image labels</h2><label for="zeroFile">Choose image</label><input id="zeroFile" class="file-input" type="file" accept="image/*"><label for="zeroLabels">Candidate labels (comma-separated)</label><input id="zeroLabels" value="person, road, vehicle, animal, sign"><button class="btn btn-primary full" id="zeroBtn" type="button">Classify labels</button><div id="zeroResult" class="result-content"></div>
+          </section>
+          <section class="card">
+            <h2>Multimodal report</h2><p class="muted">Combine text, image, audio and/or video using the existing aggregation endpoint. The current fusion logic summarizes modalities; it is not a navigation decision engine.</p>
+            <label for="fusionText">Optional text</label><textarea id="fusionText" rows="3" placeholder="Optional context"></textarea>
+            <label for="fusionImage">Optional image</label><input id="fusionImage" class="file-input" type="file" accept="image/*">
+            <label for="fusionAudio">Optional audio</label><input id="fusionAudio" class="file-input" type="file" accept="audio/*">
+            <label for="fusionVideo">Optional video</label><input id="fusionVideo" class="file-input" type="file" accept="video/*">
+            <button class="btn btn-primary full" id="fusionBtn" type="button">Create report</button><div id="fusionResult" class="result-content"></div>
+          </section>
+        </div>
+      </section>
+
+      <footer class="app-footer"><span>Drishti AI · Prototype interface</span><span>Designed for keyboard, screen reader and high-contrast use</span></footer>
+    </main>
+  </div>
+  <div id="busyOverlay" class="busy-overlay" hidden><div class="spinner" aria-hidden="true"></div><p id="busyText">Working…</p></div>
+  <script src="/static/script.js" defer></script>
+</body>
+</html>
