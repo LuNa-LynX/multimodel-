@@ -11,7 +11,6 @@ from pathlib import Path
 import shutil
 import subprocess
 import tempfile
-import cv2
 from PIL import Image
 
 from .image_service import _load_yolo, _generate_caption
@@ -42,6 +41,20 @@ def _extract_audio_from_video(video_path: Path) -> Path | None:
 
 
 def analyze_video(video_path: str, sample_every_seconds: float = 2.0, max_frames: int = 30) -> dict:
+    try:
+        import cv2
+    except Exception as e:
+        return {
+            "filename": Path(video_path).name,
+            "error": f"OpenCV unavailable: {e}",
+            "duration": 0,
+            "fps": 0,
+            "events": [],
+            "keyframe_captions": [],
+            "transcript": "",
+            "audio_segments": [],
+            "backend": "fallback",
+        }
     path = Path(video_path)
     cap = cv2.VideoCapture(str(path))
     if not cap.isOpened():

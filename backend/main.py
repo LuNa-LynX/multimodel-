@@ -2,6 +2,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 import json
 import os
+import tempfile
 import threading
 import uuid
 
@@ -27,14 +28,15 @@ from .services.fusion_service import fuse_modalities
 
 ROOT = Path(__file__).resolve().parent.parent
 IS_SERVERLESS = bool(os.environ.get("VERCEL") or os.environ.get("VERCEL_ENV") or not os.access(ROOT, os.W_OK))
+TMP_ROOT = Path(tempfile.gettempdir())
 FRONTEND = ROOT / "frontend"
-UPLOADS = Path("/tmp/uploads") if IS_SERVERLESS else (ROOT / "uploads")
+UPLOADS = (TMP_ROOT / "uploads") if IS_SERVERLESS else (ROOT / "uploads")
 DATASET = ROOT / "data" / "images"
 
 for p in [UPLOADS / "images", UPLOADS / "audio", UPLOADS / "video", UPLOADS / "results"]:
     p.mkdir(parents=True, exist_ok=True)
 if IS_SERVERLESS and not DATASET.exists():
-    DATASET = Path("/tmp/dataset/images")
+    DATASET = TMP_ROOT / "dataset" / "images"
 DATASET.mkdir(parents=True, exist_ok=True)
 
 _WARMUP_STARTED = False

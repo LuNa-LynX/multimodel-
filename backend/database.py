@@ -3,11 +3,12 @@ from datetime import datetime, timezone
 import json
 import os
 import sqlite3
+import tempfile
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 IS_SERVERLESS = bool(os.environ.get("VERCEL") or os.environ.get("VERCEL_ENV") or not os.access(ROOT_DIR, os.W_OK))
 if IS_SERVERLESS:
-    DB_PATH = Path("/tmp/database/multimodal.db")
+    DB_PATH = Path(tempfile.gettempdir()) / "database" / "multimodal.db"
 else:
     DB_PATH = ROOT_DIR / "database" / "multimodal.db"
 DB_PATH.parent.mkdir(parents=True, exist_ok=True)

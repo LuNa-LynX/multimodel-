@@ -9,12 +9,13 @@ from pathlib import Path
 import csv
 import os
 import re
+import tempfile
 import threading
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 IS_SERVERLESS = bool(os.environ.get("VERCEL") or os.environ.get("VERCEL_ENV") or not os.access(ROOT, os.W_OK))
 IMAGE_DIR = ROOT / "data" / "images"
-UPLOADS_IMAGE_DIR = (Path("/tmp/uploads") if IS_SERVERLESS else (ROOT / "uploads")) / "images"
+UPLOADS_IMAGE_DIR = (Path(tempfile.gettempdir()) / "uploads" if IS_SERVERLESS else (ROOT / "uploads")) / "images"
 METADATA = ROOT / "data" / "metadata.csv"
 
 _CLIP_LOCK = threading.Lock()
