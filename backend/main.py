@@ -26,13 +26,14 @@ from .services.retrieval_service import (
 from .services.fusion_service import fuse_modalities
 
 ROOT = Path(__file__).resolve().parent.parent
+IS_SERVERLESS = bool(os.environ.get("VERCEL") or os.environ.get("VERCEL_ENV") or not os.access(ROOT, os.W_OK))
 FRONTEND = ROOT / "frontend"
-UPLOADS = Path("/tmp/uploads") if os.environ.get("VERCEL") else (ROOT / "uploads")
+UPLOADS = Path("/tmp/uploads") if IS_SERVERLESS else (ROOT / "uploads")
 DATASET = ROOT / "data" / "images"
 
 for p in [UPLOADS / "images", UPLOADS / "audio", UPLOADS / "video", UPLOADS / "results"]:
     p.mkdir(parents=True, exist_ok=True)
-if os.environ.get("VERCEL") and not DATASET.exists():
+if IS_SERVERLESS and not DATASET.exists():
     DATASET = Path("/tmp/dataset/images")
 DATASET.mkdir(parents=True, exist_ok=True)
 
@@ -54,7 +55,7 @@ def _warmup_models():
 async def lifespan(_app: FastAPI):
     global _WARMUP_STARTED
     init_db()
-    if not _WARMUP_STARTED and not os.environ.get("VERCEL"):
+    if not _WARMUP_STARTED and not IS_SERVERLESS:
         _WARMUP_STARTED = True
         threading.Thread(target=_warmup_models, daemon=True).start()
     yield
@@ -70,7 +71,8 @@ app.add_middleware(
 )
 app.mount("/uploads", StaticFiles(directory=UPLOADS), name="uploads")
 app.mount("/dataset/images", StaticFiles(directory=DATASET), name="dataset-images")
-app.mount("/static", StaticFiles(directory=FRONTEND), name="static")
+if FRONTEND.is_dir():
+    app.mount("/static", StaticFiles(directory=FRONTEND), name="static")
 init_db()
 
 ALLOWED = {
