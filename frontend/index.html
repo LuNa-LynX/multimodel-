@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0b1517">
+  <meta name="description" content="MULTI MODEL AI — Unified Vision, Speech, Video, NLP, CLIP Retrieval, and Multimodal Fusion">
+  <title>MULTI MODEL AI — Unified Multimodal Intelligence</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#pageTitle">Skip to main content</a>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Workspace sidebar">
+      <a class="brand" href="/" aria-label="MULTI MODEL AI home">
+        <span class="brand-mark" aria-hidden="true">MM</span>
+        <span class="brand-copy">
+          <strong>MULTI MODEL AI</strong>
+          <small>Unified Intelligence</small>
+        </span>
+      </a>
+
+      <p class="nav-label" id="nav-vision-label">VISION &amp; MEDIA</p>
+      <nav aria-labelledby="nav-vision-label">
+        <button class="nav active" type="button" data-page="assist"><span aria-hidden="true">◉</span> Live Vision</button>
+        <button class="nav" type="button" data-page="photo"><span aria-hidden="true">▧</span> Image &amp; Zero-Shot</button>
+        <button class="nav" type="button" data-page="voice"><span aria-hidden="true">◖</span> Voice &amp; Audio</button>
+        <button class="nav" type="button" data-page="video"><span aria-hidden="true">▷</span> Video Intelligence</button>
+      </nav>
+
+      <p class="nav-label" id="nav-nlp-label">LANGUAGE &amp; FUSION</p>
+      <nav aria-labelledby="nav-nlp-label">
+        <button class="nav" type="button" data-page="text"><span aria-hidden="true">¶</span> Text &amp; NLP</button>
+        <button class="nav" type="button" data-page="search"><span aria-hidden="true">⌕</span> CLIP Image Search</button>
+        <button class="nav" type="button" data-page="fusion"><span aria-hidden="true">❖</span> Multimodal Fusion</button>
+        <button class="nav" type="button" data-page="history"><span aria-hidden="true">↺</span> Activity History</button>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div class="api-line">
+          <span class="status-dot" id="apiDot" aria-hidden="true"></span>
+          <div>
+            <strong id="apiStatus">Connecting…</strong>
+            <small>Local FastAPI engine</small>
+          </div>
+        </div>
+        <div class="model-pills" id="modelStatusList" aria-label="AI model readiness">
+          <span class="model-chip">Loading models…</span>
+        </div>
+      </div>
+    </aside>
+
+    <main id="main">
+      <header class="topbar">
+        <div class="topbar-title">
+          <p class="eyebrow">MULTI MODEL AI · LOCAL SUITE</p>
+          <h1 id="pageTitle" tabindex="-1">Live Vision</h1>
+          <p class="subhead" id="pageSubtitle">Capture from camera for YOLO11 + YOLO-World detection, BLIP captioning, and Visual Q&amp;A.</p>
+        </div>
+        <div class="top-actions">
+          <button class="btn btn-quiet" id="readLastBtn" type="button" disabled>▶ Read last result</button>
+          <button class="btn btn-outline" id="stopSpeechBtn" type="button">■ Stop voice</button>
+        </div>
+      </header>
+
+      <div id="globalNotice" class="notice" role="status" aria-live="polite" hidden></div>
+
+      <!-- 1. LIVE VISION -->
+      <section class="page active" id="page-assist">
+        <div class="hero-grid">
+          <section class="card camera-card" aria-labelledby="cameraHeading">
+            <div class="section-heading">
+              <div><p class="eyebrow">CAMERA</p><h2 id="cameraHeading">Live Capture</h2></div>
+              <span class="pill" id="cameraState">Camera off</span>
+            </div>
+            <div class="camera-stage" id="cameraStage">
+              <video id="cameraVideo" autoplay playsinline muted aria-label="Live camera preview"></video>
+              <img id="cameraSnapshot" alt="Captured camera frame" hidden>
+              <div class="camera-placeholder" id="cameraPlaceholder">
+                <span aria-hidden="true">◉</span>
+                <strong>Camera preview appears here</strong>
+                <p>Start the camera to detect objects and describe your surroundings.</p>
+              </div>
+            </div>
+            <div class="controls-row">
+              <div class="field-group">
+                <label for="liveDetector">Detection engine</label>
+                <select id="liveDetector">
+                  <option value="auto" selected>Auto (YOLO11 + YOLO-World)</option>
+                  <option value="yolo11">YOLO11 (Fast COCO)</option>
+                  <option value="yolo_world">YOLO-World (Open-Vocab)</option>
+                </select>
+              </div>
+              <div class="field-group grow">
+                <label for="liveClasses">Custom focus classes (optional)</label>
+                <input id="liveClasses" placeholder="e.g. pen, glasses, watch, notebook, bottle" autocomplete="off">
+              </div>
+            </div>
+            <div class="button-row wrap">
+              <button class="btn btn-primary" id="startCameraBtn" type="button">Start camera</button>
+              <button class="btn btn-outline" id="captureBtn" type="button" disabled>Analyze frame</button>
+              <button class="btn btn-quiet" id="stopCameraBtn" type="button" disabled>Turn camera off</button>
+            </div>
+          </section>
+
+          <section class="card output-card" aria-labelledby="resultHeading">
+            <div class="section-heading">
+              <div><p class="eyebrow">VISION OUTPUT</p><h2 id="resultHeading">Scene &amp; Detections</h2></div>
+              <span class="pill pill-soft" id="resultMode">Waiting</span>
+            </div>
+            <div id="assistResult" class="result-content" aria-live="polite" aria-atomic="false">
+              <div class="empty-state">
+                <span aria-hidden="true">◌</span>
+                <h3>Ready to analyze</h3>
+                <p>Start the camera and click “Analyze frame” to run YOLO object detection and BLIP scene captioning.</p>
+              </div>
+            </div>
+            <div class="button-row wrap">
+              <button class="btn btn-primary" id="speakResultBtn" type="button" disabled>▶ Speak description</button>
+              <button class="btn btn-outline" id="copyResultBtn" type="button" disabled>Copy text</button>
+            </div>
+          </section>
+        </div>
+
+        <section class="card quick-ask">
+          <div class="section-heading">
+            <div><p class="eyebrow">VISUAL QUESTION ANSWERING</p><h2>Ask about this view</h2></div>
+          </div>
+          <p class="muted">Ask anything about the captured frame or uploaded photo using YOLO + BLIP + CLIP visual reasoning.</p>
+          <div class="chip-row" aria-label="Sample questions">
+            <button class="chip-btn" type="button" data-q="What do you see?">What do you see?</button>
+            <button class="chip-btn" type="button" data-q="How many people are there?">How many people?</button>
+            <button class="chip-btn" type="button" data-q="Where is the person?">Where is the person?</button>
+            <button class="chip-btn" type="button" data-q="Is there a phone?">Is there a phone?</button>
+          </div>
+          <form id="questionForm">
+            <label for="questionInput">Your question</label>
+            <div class="input-action">
+              <input id="questionInput" maxlength="500" placeholder="Example: How many people are there? / Is there a laptop?" autocomplete="off">
+              <button class="btn btn-primary" type="submit">Ask AI</button>
+            </div>
+          </form>
+          <div id="questionResult" class="inline-result" role="status" aria-live="polite"></div>
+        </section>
+      </section>
+
+      <!-- 2. IMAGE & ZERO-SHOT -->
+      <section class="page" id="page-photo">
+        <div class="two-column">
+          <section class="card">
+            <div class="section-heading"><div><p class="eyebrow">UPLOAD IMAGE</p><h2>Image Studio</h2></div></div>
+            <label class="upload-zone" for="photoFile">
+              <span aria-hidden="true">＋</span>
+              <strong>Choose or drop an image</strong>
+              <small>JPG, PNG, or WEBP</small>
+              <input id="photoFile" type="file" accept="image/jpeg,image/png,image/webp">
+            </label>
+            <img id="photoPreview" class="photo-preview" alt="Selected photo preview" hidden>
+            <div class="controls-row">
+              <div class="field-group">
+                <label for="photoDetector">Detection engine</label>
+                <select id="photoDetector">
+                  <option value="auto" selected>Auto (YOLO11 + YOLO-World)</option>
+                  <option value="yolo11">YOLO11 (Fast COCO)</option>
+                  <option value="yolo_world">YOLO-World (Open-Vocab)</option>
+                </select>
+              </div>
+              <div class="field-group grow">
+                <label for="photoClasses">Custom classes (optional)</label>
+                <input id="photoClasses" placeholder="e.g. id card, pen, watch, door">
+              </div>
+            </div>
+            <button class="btn btn-primary full" id="analyzePhotoBtn" type="button">Detect objects &amp; caption</button>
+
+            <div class="divider"></div>
+            <h3>CLIP Zero-Shot Classifier</h3>
+            <label for="zeroLabels">Candidate labels (comma-separated)</label>
+            <input id="zeroLabels" value="person, laptop, phone, notebook, indoor room, outdoor street">
+            <button class="btn btn-outline full" id="zeroBtn" type="button">Run CLIP zero-shot scoring</button>
+            <div id="zeroResult" class="inline-result"></div>
+          </section>
+
+          <section class="card">
+            <div class="section-heading">
+              <div><p class="eyebrow">DETECTION &amp; CAPTION</p><h2>Image Analysis Result</h2></div>
+              <span class="pill" id="photoStatus">No image yet</span>
+            </div>
+            <div id="photoResult" class="result-content">
+              <p class="muted">Upload an image to inspect bounding boxes, object confidence, spatial zones, and BLIP scene captioning.</p>
+            </div>
+            <div class="divider"></div>
+            <h3>Ask a question about this image</h3>
+            <form id="photoVqaForm">
+              <label for="photoQuestionInput">Question</label>
+              <div class="input-action">
+                <input id="photoQuestionInput" maxlength="500" placeholder="What do you see in this photo?" autocomplete="off">
+                <button class="btn btn-primary" type="submit">Ask VQA</button>
+              </div>
+            </form>
+            <div id="photoVqaResult" class="inline-result" role="status" aria-live="polite"></div>
+          </section>
+        </div>
+      </section>
+
+      <!-- 3. VOICE & AUDIO -->
+      <section class="page" id="page-voice">
+        <div class="two-column">
+          <section class="card">
+            <div class="section-heading"><div><p class="eyebrow">SPEECH RECOGNITION</p><h2>Record or Upload Audio</h2></div></div>
+            <p class="muted">Powered by OpenAI Whisper + FFmpeg with automatic NLP sentiment &amp; summary on the transcript.</p>
+            <div class="button-row wrap">
+              <button class="btn btn-primary" id="recordBtn" type="button">● Start recording</button>
+              <button class="btn btn-outline" id="stopRecordBtn" type="button" disabled>Stop recording</button>
+            </div>
+            <p id="recordState" class="inline-result" role="status" aria-live="polite">No recording yet.</p>
+            <audio id="audioPreview" controls hidden></audio>
+            <label for="audioFile">Or choose an audio file</label>
+            <input id="audioFile" class="file-input" type="file" accept="audio/*">
+            <button class="btn btn-primary full" id="transcribeBtn" type="button">Transcribe audio</button>
+          </section>
+
+          <section class="card">
+            <div class="section-heading">
+              <div><p class="eyebrow">WHISPER OUTPUT</p><h2>Transcript &amp; Insights</h2></div>
+              <span class="pill" id="audioStatus">Waiting</span>
+            </div>
+            <div id="audioResult" class="result-content">
+              <p class="muted">Transcribed text, detected language, timestamped segments, and NLP insights appear here.</p>
+            </div>
+            <button class="btn btn-outline" id="speakTranscriptBtn" type="button" disabled>▶ Read transcript</button>
+          </section>
+        </div>
+      </section>
+
+      <!-- 4. VIDEO INTELLIGENCE -->
+      <section class="page" id="page-video">
+        <div class="two-column">
+          <section class="card">
+            <div class="section-heading"><div><p class="eyebrow">MULTIMODAL VIDEO</p><h2>Upload Video</h2></div></div>
+            <p class="muted">Samples frames with OpenCV + YOLO11, generates BLIP keyframe captions, and transcribes speech via Whisper.</p>
+            <label for="videoFile">Choose a video file</label>
+            <input id="videoFile" class="file-input" type="file" accept="video/mp4,video/webm,video/quicktime,video/x-msvideo,video/x-matroska">
+            <video id="videoPreview" class="photo-preview" controls hidden></video>
+            <button class="btn btn-primary full" id="analyzeVideoBtn" type="button">Analyze video</button>
+          </section>
+
+          <section class="card">
+            <div class="section-heading">
+              <div><p class="eyebrow">TIMELINE &amp; EVENTS</p><h2>Video Analysis</h2></div>
+              <span class="pill" id="videoStatus">Waiting</span>
+            </div>
+            <div id="videoResult" class="result-content">
+              <p class="muted">Timestamped object detections, keyframe captions, and audio transcript appear here.</p>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <!-- 5. TEXT & NLP -->
+      <section class="page" id="page-text">
+        <div class="two-column">
+          <section class="card">
+            <div class="section-heading"><div><p class="eyebrow">NATURAL LANGUAGE</p><h2>Text &amp; Summarization</h2></div></div>
+            <label for="textInput">Text to analyze</label>
+            <textarea id="textInput" rows="7" maxlength="20000" placeholder="Paste an article, paragraph, or notes for NLP analysis and BART-Large-CNN summarization..."></textarea>
+            <label class="checkbox-row" for="textAiSummary">
+              <input id="textAiSummary" type="checkbox" checked>
+              <span>Use BART-Large-CNN AI summarization (for texts &ge; 35 words)</span>
+            </label>
+            <button class="btn btn-primary full" id="textAnalyzeBtn" type="button">Analyze text</button>
+          </section>
+
+          <section class="card">
+            <div class="section-heading">
+              <div><p class="eyebrow">NLP BREAKDOWN</p><h2>Summary, Entities &amp; Sentiment</h2></div>
+              <span class="pill" id="textStatus">Waiting</span>
+            </div>
+            <div id="textResult" class="result-content">
+              <p class="muted">AI summary, sentiment score, extracted entities, lemmatized keywords, and POS tags appear here.</p>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <!-- 6. CLIP IMAGE SEARCH -->
+      <section class="page" id="page-search">
+        <section class="card">
+          <div class="section-heading">
+            <div><p class="eyebrow">SEMANTIC RETRIEVAL</p><h2>CLIP Text-to-Image Search</h2></div>
+            <button class="btn btn-outline" id="loadGalleryBtn" type="button">Browse indexed images</button>
+          </div>
+          <p class="muted">Search across dataset and uploaded images using natural language powered by OpenAI CLIP embeddings.</p>
+          <form id="retrieveForm">
+            <label for="retrieveInput">Search query</label>
+            <div class="input-action">
+              <input id="retrieveInput" placeholder="e.g. a person indoors, woman smiling, laptop on desk" autocomplete="off">
+              <button class="btn btn-primary" type="submit">Search images</button>
+            </div>
+          </form>
+          <div id="retrieveResult" class="gallery-grid"></div>
+        </section>
+      </section>
+
+      <!-- 7. MULTIMODAL FUSION -->
+      <section class="page" id="page-fusion">
+        <div class="two-column">
+          <section class="card">
+            <div class="section-heading"><div><p class="eyebrow">CROSS-MODAL ENGINE</p><h2>Combine Modalities</h2></div></div>
+            <p class="muted">Provide any combination of text, image, audio, and video to align concepts, sentiment, and events in one report.</p>
+            <label for="fusionText">Text context (optional)</label>
+            <textarea id="fusionText" rows="3" placeholder="Describe the scene or paste notes..."></textarea>
+            <label for="fusionImage">Image (optional)</label>
+            <input id="fusionImage" class="file-input" type="file" accept="image/*">
+            <label for="fusionAudio">Audio (optional)</label>
+            <input id="fusionAudio" class="file-input" type="file" accept="audio/*">
+            <label for="fusionVideo">Video (optional)</label>
+            <input id="fusionVideo" class="file-input" type="file" accept="video/*">
+            <button class="btn btn-primary full" id="fusionBtn" type="button">Run Multimodal Fusion</button>
+          </section>
+
+          <section class="card">
+            <div class="section-heading">
+              <div><p class="eyebrow">UNIFIED SYNTHESIS</p><h2>Cross-Modal Report</h2></div>
+              <span class="pill" id="fusionStatus">Waiting</span>
+            </div>
+            <div id="fusionResult" class="result-content">
+              <p class="muted">Shared cross-modal concepts, combined sentiment, BART unified summary, and temporal alignment appear here.</p>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <!-- 8. ACTIVITY HISTORY -->
+      <section class="page" id="page-history">
+        <section class="card">
+          <div class="section-heading">
+            <div><p class="eyebrow">SQLITE LOG</p><h2>Recent Activity</h2></div>
+            <div class="button-row">
+              <label class="sr-only" for="historyFilter">Filter by modality</label>
+              <select id="historyFilter">
+                <option value="all">All modalities</option>
+                <option value="image">Image</option>
+                <option value="text">Text</option>
+                <option value="audio">Audio</option>
+                <option value="video">Video</option>
+                <option value="multimodal">Multimodal</option>
+              </select>
+              <button class="btn btn-outline" id="refreshHistoryBtn" type="button">Refresh</button>
+              <button class="btn btn-quiet" id="clearHistoryBtn" type="button">Clear all</button>
+            </div>
+          </div>
+          <div id="historyResult" class="result-content">
+            <p class="muted">Loading saved analyses…</p>
+          </div>
+        </section>
+      </section>
+
+      <footer class="app-footer">
+        <span>MULTI MODEL AI · Unified Multimodal Suite</span>
+        <span>YOLO11 · YOLO-World · BLIP · CLIP · Whisper · BART · NLTK</span>
+      </footer>
+    </main>
+  </div>
+
+  <div id="busyOverlay" class="busy-overlay" hidden>
+    <div class="spinner" aria-hidden="true"></div>
+    <p id="busyText">Processing…</p>
+  </div>
+  <script src="/static/script.js" defer></script>
+</body>
+</html>
