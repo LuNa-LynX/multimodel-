@@ -1,9 +1,13 @@
 from pathlib import Path
 from datetime import datetime, timezone
 import json
+import os
 import sqlite3
 
-DB_PATH = Path(__file__).resolve().parent.parent / "database" / "multimodal.db"
+if os.environ.get("VERCEL"):
+    DB_PATH = Path("/tmp/database/multimodal.db")
+else:
+    DB_PATH = Path(__file__).resolve().parent.parent / "database" / "multimodal.db"
 DB_PATH.parent.mkdir(parents=True, exist_ok=True)
 
 

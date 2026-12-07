@@ -1,6 +1,7 @@
 from contextlib import asynccontextmanager
 from pathlib import Path
 import json
+import os
 import threading
 import uuid
 
@@ -26,11 +27,14 @@ from .services.fusion_service import fuse_modalities
 
 ROOT = Path(__file__).resolve().parent.parent
 FRONTEND = ROOT / "frontend"
-UPLOADS = ROOT / "uploads"
+UPLOADS = Path("/tmp/uploads") if os.environ.get("VERCEL") else (ROOT / "uploads")
 DATASET = ROOT / "data" / "images"
 
-for p in [UPLOADS / "images", UPLOADS / "audio", UPLOADS / "video", UPLOADS / "results", DATASET]:
+for p in [UPLOADS / "images", UPLOADS / "audio", UPLOADS / "video", UPLOADS / "results"]:
     p.mkdir(parents=True, exist_ok=True)
+if os.environ.get("VERCEL") and not DATASET.exists():
+    DATASET = Path("/tmp/dataset/images")
+DATASET.mkdir(parents=True, exist_ok=True)
 
 _WARMUP_STARTED = False
 
@@ -50,7 +54,7 @@ def _warmup_models():
 async def lifespan(_app: FastAPI):
     global _WARMUP_STARTED
     init_db()
-    if not _WARMUP_STARTED:
+    if not _WARMUP_STARTED and not os.environ.get("VERCEL"):
         _WARMUP_STARTED = True
         threading.Thread(target=_warmup_models, daemon=True).start()
     yield

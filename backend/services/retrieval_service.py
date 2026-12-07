@@ -7,12 +7,13 @@ Semantic text-to-image retrieval and zero-shot classification using CLIP
 
 from pathlib import Path
 import csv
+import os
 import re
 import threading
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 IMAGE_DIR = ROOT / "data" / "images"
-UPLOADS_IMAGE_DIR = ROOT / "uploads" / "images"
+UPLOADS_IMAGE_DIR = (Path("/tmp/uploads") if os.environ.get("VERCEL") else (ROOT / "uploads")) / "images"
 METADATA = ROOT / "data" / "metadata.csv"
 
 _CLIP_LOCK = threading.Lock()
